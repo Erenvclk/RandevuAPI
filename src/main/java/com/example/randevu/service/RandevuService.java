@@ -11,11 +11,16 @@ import com.example.randevu.entity.Randevu;
 import com.example.randevu.enums.RandevuDurumu;
 import com.example.randevu.exception.CakismaException;
 
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
+
+
 import com.example.randevu.repository.RandevuRepository;
 import com.example.randevu.exception.KayitBulunamadiException;
+import com.example.randevu.exception.YetkisizIslemException;
+
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -25,8 +30,13 @@ public class RandevuService {
     private final MusteriService musteriService;
     private final HizmetService hizmetService;
 
-    public Randevu kaydet(Long musteriId, Long hizmetId, LocalDateTime baslangic) {
+    public Randevu kaydet(Long musteriId, Long hizmetId, LocalDateTime baslangic, String email, boolean admin) {
         Musteri musteri = musteriService.getir(musteriId);
+
+        if (!admin && !musteri.getEmail().equals(email)) {
+            throw new YetkisizIslemException("Başkası adına randevu alamazsınız");
+        }
+
         Hizmet hizmet = hizmetService.getir(hizmetId);
         LocalDateTime bitis = baslangic.plusMinutes(hizmet.getSureDk());
         if (randevuRepository.existsByBaslangicLessThanAndBitisGreaterThanAndDurumNot(
@@ -84,9 +94,13 @@ public class RandevuService {
     // return mevcutRandevu;
     // }
 
-    public Randevu guncelle(Long id, Long musteriId, Long hizmetId, LocalDateTime baslangic) {
+    public Randevu guncelle(Long id, Long musteriId, Long hizmetId, LocalDateTime baslangic, String email, boolean admin) { 
+
         Randevu mevcut = getir(id);
 
+        if (!admin && !mevcut.getMusteri().getEmail().equals(email)) {
+            throw new YetkisizIslemException("Bu randevu size ait değil");
+        }
         if (mevcut.getDurum() == RandevuDurumu.IPTAL) {
             throw new CakismaException("İptal edilmiş randevu güncellenemez");
         }
@@ -107,8 +121,12 @@ public class RandevuService {
         return randevuRepository.save(mevcut);
     }
 
-    public Randevu iptalEt(long id) {
+    public Randevu iptalEt(long id, String email, boolean admin) {
         Randevu randevu = getir(id);
+
+        if (!admin && !randevu.getMusteri().getEmail().equals(email)) {
+            throw new YetkisizIslemException("Bu randevu size ait değil");
+        }
 
         if (randevu.getDurum() == RandevuDurumu.IPTAL) {
             throw new CakismaException("Randevu zaten iptal edilmiş");

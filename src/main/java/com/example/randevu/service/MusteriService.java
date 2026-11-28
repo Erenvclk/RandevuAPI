@@ -3,6 +3,7 @@ package com.example.randevu.service;
 import org.springframework.stereotype.Service;
 
 import com.example.randevu.entity.Musteri;
+import com.example.randevu.enums.Rol;
 import com.example.randevu.exception.CakismaException;
 import com.example.randevu.exception.KayitBulunamadiException;
 import com.example.randevu.repository.MusteriRepository;
@@ -60,5 +61,11 @@ public class MusteriService {
         mevcutMusteri.setTelefon(musteri.getTelefon());
         mevcutMusteri.setEmail(musteri.getEmail());
         return musteriRepository.save(mevcutMusteri);
+    }
+
+    public Musteri rolDegistir(Long id, Rol rol) {
+        Musteri musteri = getir(id);
+        musteri.setRol(rol);
+        return musteriRepository.save(musteri);
     }
 }

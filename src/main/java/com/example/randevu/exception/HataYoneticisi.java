@@ -19,10 +19,10 @@ public class HataYoneticisi {
     @ResponseStatus(HttpStatus.BAD_REQUEST) // hata kodu 400 olsun
     public HataResponse gecersizVeri(MethodArgumentNotValidException e) {
         String mesaj = e.getBindingResult()
-        .getFieldErrors()
-        .stream()
-        .map(hata -> hata.getDefaultMessage())
-        .collect(Collectors.joining(", "));
+                .getFieldErrors()
+                .stream()
+                .map(hata -> hata.getDefaultMessage())
+                .collect(Collectors.joining(", "));
         return new HataResponse(400, mesaj);
     }
 
@@ -41,10 +41,16 @@ public class HataYoneticisi {
     }
 
     @ExceptionHandler(GirisHatasiException.class)
-    @ResponseStatus(HttpStatus.UNAUTHORIZED) 
-    public HataResponse GirisHatasi(GirisHatasiException e){
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public HataResponse GirisHatasi(GirisHatasiException e) {
         String mesaj = e.getMessage();
-        return  new HataResponse(401 , mesaj);
+        return new HataResponse(401, mesaj);
     }
 
+    @ExceptionHandler(YetkisizIslemException.class)
+    @ResponseStatus(HttpStatus.FORBIDDEN)
+    public HataResponse YetkisizIslemHatasi(YetkisizIslemException e) {
+        String mesaj = e.getMessage();
+        return new HataResponse(403, mesaj);
+    }
 }

@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import org.springframework.security.core.Authentication;
+
 import com.example.randevu.dto.RandevuRequest;
 import com.example.randevu.dto.RandevuResponse;
 
@@ -33,11 +35,13 @@ public class RandevuController {
     private final RandevuMapper randevuMapper;
 
     @PostMapping
-    public RandevuResponse kaydet(@Valid @RequestBody RandevuRequest request) {
+    public RandevuResponse kaydet(@Valid @RequestBody RandevuRequest request, Authentication kimlik) {
         Randevu randevu = randevuService.kaydet(
                 request.musteriId(),
                 request.hizmetId(),
-                request.baslangic());
+                request.baslangic(),
+                kimlik.getName(),
+                adminMi(kimlik));
         return randevuMapper.toResponse(randevu);
     }
 
@@ -68,19 +72,25 @@ public class RandevuController {
         return sayfa.map(randevuMapper::toResponse);
     }
 
+    private boolean adminMi(Authentication kimlik) {
+        return kimlik.getAuthorities().stream()
+                .anyMatch(y -> y.getAuthority().equals("ROLE_ADMIN"));
+    }
+
     @PatchMapping("/{id}/iptal")
-    public RandevuResponse iptalEt(@PathVariable Long id) {
-        Randevu randevu = randevuService.iptalEt(id);
+    public RandevuResponse iptalEt(@PathVariable Long id, Authentication kimlik) {
+        boolean admin = adminMi(kimlik);
+        Randevu randevu = randevuService.iptalEt(id, kimlik.getName(), admin);
         return randevuMapper.toResponse(randevu);
     }
 
     @PutMapping("/{id}")
-    public RandevuResponse guncelle(@PathVariable Long id, @Valid @RequestBody RandevuRequest request) {
-        Randevu randevu = randevuService.guncelle(
-                id,
-                request.musteriId(),
-                request.hizmetId(),
-                request.baslangic());
+    public RandevuResponse guncelle(@PathVariable Long id,
+            @Valid @RequestBody RandevuRequest request,
+            Authentication kimlik) {
+        Randevu randevu = randevuService.guncelle(id, request.musteriId(),
+                request.hizmetId(), request.baslangic(),
+                kimlik.getName(), adminMi(kimlik));
         return randevuMapper.toResponse(randevu);
     }
 }
