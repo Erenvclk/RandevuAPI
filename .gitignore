@@ -35,5 +35,6 @@ build/
 ### Kısısel ###
 /notlar
 /PROGRESS.md
+.env
 
 src/main/resources/application.properties
