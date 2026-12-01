@@ -1,0 +1,31 @@
+services:
+  mysql:
+    image: mysql:8
+    container_name: randevu-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_SIFRE}
+      MYSQL_DATABASE: randevu_db
+    ports:
+      - "3307:3306"
+    volumes:
+      - randevu-veri:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  uygulama:
+    build: .
+    container_name: randevu-api
+    depends_on:
+      mysql:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/randevu_db?allowPublicKeyRetrieval=true&useSSL=false
+    ports:
+      - "8080:8080"
+
+volumes:
+  randevu-veri:

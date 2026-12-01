@@ -37,4 +37,4 @@ build/
 /PROGRESS.md
 .env
 
-src/main/resources/application.properties
+
