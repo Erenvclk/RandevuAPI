@@ -12,7 +12,7 @@ JWT ile giriş, rol bazlı yetkilendirme, çakışan randevu kontrolü, birim te
 - **Rol bazlı yetki:** `ADMIN` ve `MUSTERI`. Müşteri yalnızca kendi adına randevu alır, kendi randevusunu günceller ve iptal eder. Admin hepsini yapabilir
 - **Randevu kuralları:** Aynı saatte iki randevu alınamaz (çakışma kontrolü), bitiş zamanı hizmet süresinden otomatik hesaplanır
 - **Katmanlı mimari:** Entity'ler dışarı açılmaz, istek ve cevaplar DTO (Java record) ile taşınır, dönüşümü mapper'lar yapar
-- **Doğrulama ve hata yönetimi:** Bean Validation ve merkezi hata yöneticisi. İş kuralı hataları `{"durum": 409, "mesaj": "..."}` biçiminde döner (400, 401, 403, 404, 409)
+- **Doğrulama ve hata yönetimi:** Bean Validation ve merkezi hata yöneticisi. İş kuralı hataları `{"durum": 409, "mesaj": "..."}` biçiminde döner (400 geçersiz veri, 401 hatalı giriş, 403 başkasının kaydı, 404, 409 çakışma). Token olmadan yapılan istek (401) ve rol yetersizliği (örn. müşterinin `POST /hizmetler` çağırması, 403) güvenlik katmanında verilir, bu yanıtların gövdesi bu biçimde değildir
 - **Swagger arayüzü:** Tüm endpoint'ler tarayıcıdan denenebilir
 - **Birim testleri:** JUnit 5 + Mockito
 - **Docker:** MySQL ve uygulama `docker compose` ile tek komutta ayağa kalkar
