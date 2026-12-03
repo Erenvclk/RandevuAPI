@@ -33,6 +33,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(izin -> izin
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/error").permitAll()
+                        .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/hizmetler/**").authenticated()
                         .requestMatchers("/hizmetler/**").hasRole("ADMIN")
                         .requestMatchers("/musteriler/**").hasRole("ADMIN")

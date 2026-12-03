@@ -13,11 +13,16 @@ import com.example.randevu.entity.Musteri;
 import com.example.randevu.mapper.MusteriMapper;
 import com.example.randevu.service.AuthService;
 
+
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+
+
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/auth")
+@SecurityRequirements 
 @RequiredArgsConstructor
 public class AuthController {
 
