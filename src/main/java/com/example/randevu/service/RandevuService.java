@@ -1,7 +1,7 @@
 package com.example.randevu.service;
 
 import java.time.LocalDateTime;
-import java.util.List;
+
 
 import org.springframework.stereotype.Service;
 
@@ -11,11 +11,8 @@ import com.example.randevu.entity.Randevu;
 import com.example.randevu.enums.RandevuDurumu;
 import com.example.randevu.exception.CakismaException;
 
-
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-
-
 
 import com.example.randevu.repository.RandevuRepository;
 import com.example.randevu.exception.KayitBulunamadiException;
@@ -32,10 +29,10 @@ public class RandevuService {
 
     public Randevu kaydet(Long musteriId, Long hizmetId, LocalDateTime baslangic, String email, boolean admin) {
         Musteri musteri = musteriService.getir(musteriId);
-
-        if (!admin && !musteri.getEmail().equals(email)) {
-            throw new YetkisizIslemException("Başkası adına randevu alamazsınız");
-        }
+        yetkiKontrol(musteri, email, admin, "Başkası adına randevu alamazsınız");
+        // if (!admin && !musteri.getEmail().equals(email)) {
+        // throw new YetkisizIslemException("Başkası adına randevu alamazsınız");
+        // }
 
         Hizmet hizmet = hizmetService.getir(hizmetId);
         LocalDateTime bitis = baslangic.plusMinutes(hizmet.getSureDk());
@@ -58,9 +55,20 @@ public class RandevuService {
         return randevu;
     }
 
-    public List<Randevu> listele() {
-        return randevuRepository.findAll();
+    public Randevu getir(Long id, String email, boolean admin) {
+        Randevu randevu = getir(id);
+        yetkiKontrol(randevu.getMusteri(), email, admin, "Bu randevu size ait değil");
+        return randevu;
+    }
 
+    public Page<Randevu> listele(String email, boolean admin, Long musteriId, Pageable pageable) {
+        if (!admin) {
+            return randevuRepository.findByMusteriEmail(email, pageable);
+        }
+        if (musteriId != null) {
+            return randevuRepository.findByMusteriId(musteriId, pageable);
+        }
+        return randevuRepository.findAll(pageable);
     }
 
     public void sil(Long id) {
@@ -68,44 +76,20 @@ public class RandevuService {
         randevuRepository.delete(randevu);
     }
 
-    // public Randevu güncelle(long id, Long musteriId, Long hizmetId, LocalDateTime
-    // baslangic) {
-    // Randevu mevcutRandevu = getir(id);
-    // if
-    // (randevuRepository.existsByBaslangicLessThanAndBitisGreaterThanAndDurumNot(baslangic,
-    // baslangic,
-    // RandevuDurumu.IPTAL)) {
-    // throw new CakismaException("Bu randevu iptal edilmiş");
-    // }
-    // Musteri müşteri = musteriService.getir(musteriId);
-    // Hizmet hizmet = hizmetService.getir(hizmetId);
-    // LocalDateTime bitis = baslangic.plusMinutes(hizmet.getSureDk());
-
-    // if
-    // (randevuRepository.existsByIdNotAndBaslangicLessThanAndBitisGreaterThanAndDurumNot(hizmetId,
-    // bitis,
-    // baslangic, RandevuDurumu.IPTAL)) {
-    // mevcutRandevu.setMusteri(müşteri);
-    // mevcutRandevu.setHizmet(hizmet);
-    // mevcutRandevu.setBaslangic(baslangic);
-    // mevcutRandevu.setBitis(bitis);
-    // return randevuRepository.save(mevcutRandevu);
-    // }
-    // return mevcutRandevu;
-    // }
-
-    public Randevu guncelle(Long id, Long musteriId, Long hizmetId, LocalDateTime baslangic, String email, boolean admin) { 
+    public Randevu guncelle(Long id, Long musteriId, Long hizmetId, LocalDateTime baslangic, String email,
+            boolean admin) {
 
         Randevu mevcut = getir(id);
 
-        if (!admin && !mevcut.getMusteri().getEmail().equals(email)) {
-            throw new YetkisizIslemException("Bu randevu size ait değil");
-        }
+        yetkiKontrol(mevcut.getMusteri(), email, admin, "Bu randevu size ait değil");
+
         if (mevcut.getDurum() == RandevuDurumu.IPTAL) {
             throw new CakismaException("İptal edilmiş randevu güncellenemez");
         }
 
         Musteri musteri = musteriService.getir(musteriId);
+        yetkiKontrol(musteri, email, admin, "Başkası adına randevu alamazsınız");
+
         Hizmet hizmet = hizmetService.getir(hizmetId);
         LocalDateTime bitis = baslangic.plusMinutes(hizmet.getSureDk());
 
@@ -124,9 +108,7 @@ public class RandevuService {
     public Randevu iptalEt(long id, String email, boolean admin) {
         Randevu randevu = getir(id);
 
-        if (!admin && !randevu.getMusteri().getEmail().equals(email)) {
-            throw new YetkisizIslemException("Bu randevu size ait değil");
-        }
+        yetkiKontrol(randevu.getMusteri(), email, admin, "Bu randevu size ait değil");
 
         if (randevu.getDurum() == RandevuDurumu.IPTAL) {
             throw new CakismaException("Randevu zaten iptal edilmiş");
@@ -141,5 +123,11 @@ public class RandevuService {
 
     public Page<Randevu> musteriyeGoreListele(Long musteriId, Pageable pageable) {
         return randevuRepository.findByMusteriId(musteriId, pageable);
+    }
+
+    private void yetkiKontrol(Musteri sahip, String email, boolean admin, String mesaj) {
+        if (!admin && !sahip.getEmail().equals(email)) {
+            throw new YetkisizIslemException(mesaj);
+        }
     }
 }

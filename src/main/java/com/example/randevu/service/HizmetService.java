@@ -3,8 +3,10 @@ package com.example.randevu.service;
 import org.springframework.stereotype.Service;
 
 import com.example.randevu.entity.Hizmet;
+import com.example.randevu.exception.CakismaException;
 import com.example.randevu.exception.KayitBulunamadiException;
 import com.example.randevu.repository.HizmetRepository;
+import com.example.randevu.repository.RandevuRepository;
 
 import lombok.RequiredArgsConstructor;
 import java.util.List;
@@ -13,6 +15,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class HizmetService {
     private final HizmetRepository hizmetRepository;
+    private final RandevuRepository randevuRepository;
 
     public Hizmet getir(Long id) {
         return hizmetRepository.findById(id)
@@ -29,6 +32,9 @@ public class HizmetService {
 
     public void sil(Long id) {
         Hizmet hizmet = getir(id);
+        if (randevuRepository.existsByHizmetId(id)) {
+            throw new CakismaException("Bu hizmete ait randevular var, silinemez");
+        }
         hizmetRepository.delete(hizmet);
     }
 

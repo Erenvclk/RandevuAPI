@@ -21,4 +21,8 @@ public interface RandevuRepository extends JpaRepository<Randevu, Long> {
                         RandevuDurumu durum);
 
         Page<Randevu> findByMusteriId(Long musteriId, Pageable pageable);
+
+        Page<Randevu> findByMusteriEmail(String email, Pageable pageable);
+
+        boolean existsByHizmetId(Long hizmetId);
 }
