@@ -44,6 +44,8 @@ cd RandevuAPI
 
 Durdurmak için: `docker compose down` (veriyi de silmek için `docker compose down -v`)
 
+> **Not:** Konteyner adları (`randevu-mysql`, `randevu-api`) ve portlar (`8080`, `3307`) sabittir. Aynı bilgisayarda projenin başka bir kopyası çalışıyorsa önce onu durdur (`docker compose down`), yoksa "container name is already in use" hatası alırsın.
+
 İlk açılışta uygulama kendiliğinden bir **admin hesabı** (`admin@randevu.com`) ve 3 örnek hizmet oluşturur.
 
 ## Swagger'da giriş yapma
