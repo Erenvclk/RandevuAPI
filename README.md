@@ -86,9 +86,9 @@ Bitiş zamanı hizmet süresinden hesaplanır. Aynı saat aralığında başka r
 | POST | `/auth/giris` | Herkes | Giriş, JWT döner |
 | GET | `/profil` | Giriş yapmış | Giriş yapan kullanıcının bilgisi |
 | GET | `/hizmetler`, `/hizmetler/{id}` | Giriş yapmış | Hizmetleri listele / getir |
-| POST, PUT, DELETE | `/hizmetler`, `/hizmetler/{id}` | `ADMIN` | Hizmet ekle / güncelle / sil |
-| GET | `/randevular` | Giriş yapmış | Randevuları listele (sayfalı: `?page=0&size=10`) |
-| GET | `/randevular/{id}` | Giriş yapmış | Tek randevu |
+| POST, PUT, DELETE | `/hizmetler`, `/hizmetler/{id}` | `ADMIN` | Hizmet ekle / güncelle / sil (randevusu olan hizmet silinemez, **409**) |
+| GET | `/randevular` | Giriş yapmış | Randevuları listele (sayfalı: `?page=0&size=10`). Müşteri yalnızca kendi randevularını, `ADMIN` hepsini görür |
+| GET | `/randevular/{id}` | Giriş yapmış | Tek randevu (müşteri yalnızca kendisininkini görür) |
 | POST | `/randevular` | Giriş yapmış | Randevu oluştur |
 | PUT | `/randevular/{id}` | Giriş yapmış | Randevu güncelle (müşteri yalnızca kendisininkini) |
 | PATCH | `/randevular/{id}/iptal` | Giriş yapmış | Randevu iptal (müşteri yalnızca kendisininkini) |
@@ -97,7 +97,7 @@ Bitiş zamanı hizmet süresinden hesaplanır. Aynı saat aralığında başka r
 
 Giriş yapmamış istek → **401**. Giriş yapmış ama yetkisi olmayan istek → **403**.
 
-Randevu listesini müşteriye göre süzmek için: `GET /randevular?musteriId=1`
+Admin, randevu listesini müşteriye göre süzebilir: `GET /randevular?musteriId=1`. Müşteri hesaplarında bu parametre yok sayılır, her zaman yalnızca kendi randevuları döner.
 
 Tüm istek ve cevap örnekleri Swagger arayüzünde.
 
@@ -171,10 +171,10 @@ HTTP isteği → JwtAuthFilter → controller → service → repository → MyS
 ## Testleri çalıştırma
 
 ```bash
-./mvnw test -Dtest="RandevuServiceTest,RandevuHesapTest"
+./mvnw test -Dtest="RandevuServiceTest,RandevuHesapTest,HizmetServiceTest"
 ```
 
-Servis katmanı Mockito ile test edilir: çakışma kuralı, sahiplik kuralı (başkası iptal edemez, sahibi edebilir), olmayan randevunun iptali ve bitiş zamanı hesabı.
+Servis katmanı Mockito ile test edilir: çakışma kuralı, sahiplik kuralı (başkası göremez, güncelleyemez, iptal edemez), müşteri ve admin için randevu listesi, randevusu olan hizmetin silinememesi ve bitiş zamanı hesabı.
 
 Windows'ta `mvnw.cmd` kullan. macOS/Linux'ta `Permission denied` alırsan önce `chmod +x mvnw` çalıştır.
 
